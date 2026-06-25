@@ -27,6 +27,7 @@ interface TaskContextValue {
   ) => void;
   deleteTask: (id: string) => void;
   toggleTaskStatus: (id: string) => void;
+  retryTasks: () => void;
 }
 
 interface TaskProviderProps {
@@ -46,6 +47,7 @@ export function TaskProvider({
   const [loading, setLoading] = useState(false);
   const [error, setError] =
     useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     if (user === null) {
@@ -66,14 +68,19 @@ export function TaskProvider({
         setError(null);
       },
       message => {
-        setTasks([]);
         setLoading(false);
         setError(message);
       },
     );
 
     return unsubscribe;
-  }, [user]);
+  }, [user, refreshKey]);
+
+  const retryTasks = (): void => {
+    setError(null);
+    setLoading(true);
+    setRefreshKey(current => current + 1);
+  };
 
   const addTask = (task: NewTask): void => {
     if (user === null) {
@@ -188,6 +195,7 @@ export function TaskProvider({
         updateTask,
         deleteTask,
         toggleTaskStatus,
+        retryTasks,
       }}>
       {children}
     </TaskContext.Provider>
