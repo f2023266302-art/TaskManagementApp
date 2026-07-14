@@ -92,13 +92,24 @@ export function AuthProvider({
     useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(
-      getAuth(),
-      currentUser => {
-        setUser(currentUser);
-        setLoading(false);
-      },
-    );
+    let unsubscribe: () => void = () => {};
+
+    try {
+      unsubscribe = onAuthStateChanged(
+        getAuth(),
+        currentUser => {
+          setUser(currentUser);
+          setLoading(false);
+        },
+        _authError => {
+          // Firebase auth error during initialization — unblock the app
+          setLoading(false);
+        },
+      );
+    } catch (_initError) {
+      // Firebase not ready — unblock the app so it doesn't stay black
+      setLoading(false);
+    }
 
     return unsubscribe;
   }, []);
